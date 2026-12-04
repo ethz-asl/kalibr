@@ -78,6 +78,7 @@ class IccCalibrator(object):
                       gyroNoiseScale=1.0,
                       accelNoiseScale=1.0,
                       timeOffsetPadding=0.02,
+                      timeshiftPriorMax=None,
                       verbose=False  ):
 
         print("\tSpline order: %d" % (splineOrder))
@@ -93,6 +94,7 @@ class IccCalibrator(object):
         print("\tDo time calibration: %s" % (not noTimeCalibration))
         print("\tMax iterations: %d" % (maxIterations))
         print("\tTime offset padding: %f" % (timeOffsetPadding))
+        print("\tTimeshift prior max: %s" % (timeshiftPriorMax))
 
 
         ############################################
@@ -102,7 +104,7 @@ class IccCalibrator(object):
         self.noTimeCalibration = noTimeCalibration
         if not noTimeCalibration:
             for cam in self.CameraChain.camList:
-                cam.findTimeshiftCameraImuPrior(self.ImuList[0], verbose)
+                cam.findTimeshiftCameraImuPrior(self.ImuList[0], verbose, timeshiftPriorMax=timeshiftPriorMax)
         
         #obtain orientation prior between main imu and camera chain (if no external input provided)
         #and initial estimate for the direction of gravity
