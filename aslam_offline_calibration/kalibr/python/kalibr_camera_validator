@@ -40,7 +40,9 @@ class CalibrationTargetDetector(object):
         elif( targetType == 'circlegrid' ):
             options = acv.CirclegridOptions(); 
             options.useAsymmetricCirclegrid = targetParams['asymmetricGrid']
-            
+            options.filterByConvexity = targetParams.get('blobFilterByConvexity', True)
+            options.blobColor = targetParams.get('blobColor', 0)
+
             grid = acv.GridCalibrationTargetCirclegrid(targetParams['targetRows'],
                                                           targetParams['targetCols'], 
                                                           targetParams['spacingMeters'], 

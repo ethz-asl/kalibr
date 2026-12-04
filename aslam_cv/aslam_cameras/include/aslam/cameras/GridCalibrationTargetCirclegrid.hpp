@@ -24,7 +24,9 @@ class GridCalibrationTargetCirclegrid : public GridCalibrationTargetBase {
   struct CirclegridOptions {
     CirclegridOptions() :
       useAsymmetricCirclegrid(false),
-      showExtractionVideo(false) {};
+      showExtractionVideo(false),
+      filterByConvexity(true),
+      blobColor(0) {};
 
     /// \brief asymmetric circlegrid (-->opencv)
     bool useAsymmetricCirclegrid;
@@ -32,20 +34,37 @@ class GridCalibrationTargetCirclegrid : public GridCalibrationTargetBase {
     /// \brief show extracted corners
     bool showExtractionVideo;
 
+    /// \brief reject blobs below OpenCV's default convexity threshold (0.95).
+    /// Small circles, or circles with pixel-ragged edges, can fail this test
+    /// even though they are valid detections; false disables it.
+    bool filterByConvexity;
+
+    /// \brief OpenCV SimpleBlobDetector::Params::blobColor. 0 (default)
+    /// selects dark blobs on a light background; 255 selects light blobs on
+    /// a dark background, e.g. a bright circle grid in an IR image, without
+    /// having to invert the image first.
+    int blobColor;
+
     /// \brief Serialization support
-    enum {CLASS_SERIALIZATION_VERSION = 1};
+    enum {CLASS_SERIALIZATION_VERSION = 2};
     BOOST_SERIALIZATION_SPLIT_MEMBER()
     template<class Archive>
     void save(Archive & ar, const unsigned int /*version*/) const
     {
        ar << BOOST_SERIALIZATION_NVP(useAsymmetricCirclegrid);
        ar << BOOST_SERIALIZATION_NVP(showExtractionVideo);
+       ar << BOOST_SERIALIZATION_NVP(filterByConvexity);
+       ar << BOOST_SERIALIZATION_NVP(blobColor);
     }
     template<class Archive>
-    void load(Archive & ar, const unsigned int /*version*/)
+    void load(Archive & ar, const unsigned int version)
     {
        ar >> BOOST_SERIALIZATION_NVP(useAsymmetricCirclegrid);
        ar >> BOOST_SERIALIZATION_NVP(showExtractionVideo);
+       if (version >= 2) {
+         ar >> BOOST_SERIALIZATION_NVP(filterByConvexity);
+         ar >> BOOST_SERIALIZATION_NVP(blobColor);
+       }
     }
   };
 
