@@ -40,19 +40,34 @@ def initImuBagDataset(bagfile, topic, from_to=None, perform_synchronization=Fals
 #mono camera
 class IccCamera():
     def __init__(self, camConfig, targetConfig, dataset, reprojectionSigma=1.0, showCorners=True, \
-                 showReproj=True, showOneStep=False):
-        
+                 showReproj=True, showOneStep=False, seedTranslationFromCamchain=False):
+
         #store the configuration
         self.dataset = dataset
         self.camConfig = camConfig
         self.targetConfig = targetConfig
-        
+
         # Corner uncertainty
         self.cornerUncertainty = reprojectionSigma
 
         #set the extrinsic prior to default
         self.T_extrinsic = sm.Transformation()
-         
+
+        # Optionally seed the extrinsic prior's translation from the
+        # camchain's T_cam_imu (--seed-translation-from-camchain), e.g. when
+        # re-running with a camchain yaml produced by an earlier camera-imu
+        # calibration. The default zero lever arm can otherwise land short or
+        # low-motion datasets in a wrong minimum. Only the translation is
+        # seeded: findOrientationPriorCameraToImu() below always estimates
+        # its own rotation prior from the gyro, and (separately) does not
+        # currently handle being started from a non-identity rotation.
+        if seedTranslationFromCamchain:
+            seed = getattr(camConfig, "data", {}).get("T_cam_imu")
+            if seed is not None:
+                t_seed = np.array(seed)[0:3, 3]
+                self.T_extrinsic = sm.Transformation(sm.rt2Transform(np.eye(3), t_seed))
+                print("  Seeding the T_cam_imu translation from the camchain [m]: {0}".format(t_seed))
+
         #initialize timeshift prior to zero
         self.timeshiftCamToImuPrior = 0.0
         
@@ -429,8 +444,9 @@ class IccCameraChain():
                                             #Ultimately, this should come from the camera yaml.
                                             reprojectionSigma=parsed.reprojection_sigma, 
                                             showCorners=parsed.showextraction,
-                                            showReproj=parsed.showextraction, 
-                                            showOneStep=parsed.extractionstepping) )  
+                                            showReproj=parsed.showextraction,
+                                            showOneStep=parsed.extractionstepping,
+                                            seedTranslationFromCamchain=parsed.seed_translation_from_camchain) )
                 
         self.chainConfig = chainConfig
         
