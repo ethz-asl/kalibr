@@ -99,7 +99,9 @@ class TargetDetector(object):
             options = acv.CirclegridOptions()
             options.showExtractionVideo = showCorners
             options.useAsymmetricCirclegrid = targetParams['asymmetricGrid']
-            
+            options.filterByConvexity = targetParams.get('blobFilterByConvexity', True)
+            options.blobColor = targetParams.get('blobColor', 0)
+
             self.grid = acv.GridCalibrationTargetCirclegrid(targetParams['targetRows'],
                                                            targetParams['targetCols'], 
                                                            targetParams['spacingMeters'], 

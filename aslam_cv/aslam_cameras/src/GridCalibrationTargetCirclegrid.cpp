@@ -3,6 +3,7 @@
 #include <opencv2/highgui/highgui.hpp>
 #include <opencv2/calib3d/calib3d.hpp>
 #include <opencv2/imgproc/imgproc.hpp>
+#include <opencv2/features2d.hpp>
 #include <aslam/cameras/GridCalibrationTargetCirclegrid.hpp>
 
 namespace aslam {
@@ -67,11 +68,16 @@ bool GridCalibrationTargetCirclegrid::computeObservation(const cv::Mat & image,
   cv::Size patternSize(cols(), rows());
   cv::Mat centers(size(), 2, CV_64FC1);
 
-  bool success = false;
-  if(_options.useAsymmetricCirclegrid)
-    success = cv::findCirclesGrid( image, patternSize, centers, cv::CALIB_CB_ASYMMETRIC_GRID );
-  else
-    success = cv::findCirclesGrid( image, patternSize, centers );
+  // OpenCV's default blob detector, with the convexity test and blob color
+  // configurable via CirclegridOptions
+  cv::SimpleBlobDetector::Params blobParams;
+  blobParams.filterByConvexity = _options.filterByConvexity;
+  blobParams.blobColor = _options.blobColor;
+  cv::Ptr<cv::FeatureDetector> blobDetector = cv::SimpleBlobDetector::create(blobParams);
+
+  int flags = _options.useAsymmetricCirclegrid ? cv::CALIB_CB_ASYMMETRIC_GRID
+                                                : cv::CALIB_CB_SYMMETRIC_GRID;
+  bool success = cv::findCirclesGrid(image, patternSize, centers, flags, blobDetector);
 
 
   //draw corners

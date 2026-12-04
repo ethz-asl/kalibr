@@ -583,9 +583,11 @@ class CalibrationTargetParameters(ParametersBase):
                 targetCols = self.data["targetCols"]
                 spacingMeters = self.data["spacingMeters"]
                 asymmetricGrid = self.data["asymmetricGrid"]
+                blobFilterByConvexity = self.data.get("blobFilterByConvexity", True)
+                blobColor = self.data.get("blobColor", 0)
             except KeyError as e:
                 self.raiseError("Calibration target configuration in {0} is missing the field: {1}".format(self.yamlFile, str(e)) )
-            
+
             if not isinstance(targetRows,int) or targetRows < 3:
                 errList.append("invalid targetRows (int>=3)")
             if not isinstance(targetCols,int) or targetCols < 3:
@@ -594,11 +596,17 @@ class CalibrationTargetParameters(ParametersBase):
                 errList.append("invalid spacingMeters (float)")
             if not isinstance(asymmetricGrid,bool):
                 errList.append("invalid asymmetricGrid (bool)")
-                
+            if not isinstance(blobFilterByConvexity,bool):
+                errList.append("invalid blobFilterByConvexity (bool)")
+            if not isinstance(blobColor,int) or blobColor not in (0, 255):
+                errList.append("invalid blobColor (int, 0 or 255)")
+
             targetParams = {'targetRows': targetRows,
                             'targetCols': targetCols,
                             'spacingMeters': spacingMeters,
                             'asymmetricGrid': asymmetricGrid,
+                            'blobFilterByConvexity': blobFilterByConvexity,
+                            'blobColor': blobColor,
                             'targetType': targetType}
             
         elif targetType == 'aprilgrid':

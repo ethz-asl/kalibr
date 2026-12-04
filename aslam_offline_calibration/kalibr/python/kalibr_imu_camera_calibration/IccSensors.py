@@ -90,6 +90,8 @@ class IccCamera():
             options = acv.CirclegridOptions()
             options.showExtractionVideo = showExtraction
             options.useAsymmetricCirclegrid = targetParams['asymmetricGrid']
+            options.filterByConvexity = targetParams.get('blobFilterByConvexity', True)
+            options.blobColor = targetParams.get('blobColor', 0)
             grid = acv.GridCalibrationTargetCirclegrid(targetParams['targetRows'],
                                                           targetParams['targetCols'], 
                                                           targetParams['spacingMeters'], 
