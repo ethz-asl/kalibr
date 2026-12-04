@@ -214,7 +214,7 @@ class IccCamera():
     #          then computing the cross correlating between the "predicted" angular rates (camera)
     #          and imu, the maximum corresponds to the timeshift...
     #          in a next step we can use the time shift to estimate the rotation between camera and imu
-    def findTimeshiftCameraImuPrior(self, imu, verbose=False):
+    def findTimeshiftCameraImuPrior(self, imu, verbose=False, timeshiftPriorMax=None):
         print("Estimating time shift camera to imu:")
         
         #fit a spline to the camera observations
@@ -245,11 +245,27 @@ class IccCamera():
         
         #get the time shift
         corr = np.correlate(omega_predicted_norm, omega_measured_norm, "full")
-        discrete_shift = corr.argmax() - (np.size(omega_measured_norm) - 1)
-        
-        #get cont. time shift
         times = [im.stamp.toSec() for im in imu.imuData]
         dT = np.mean(np.diff( times ))
+        lags = np.arange(np.size(corr)) - (np.size(omega_measured_norm) - 1)
+
+        # On long or repetitive motion, the unbounded argmax below can lock
+        # onto a spurious correlation peak far from the true timeshift (the
+        # optimizer's search is then limited to +-timeOffsetPadding around
+        # that wrong prior, so it never recovers). timeshiftPriorMax bounds
+        # the search to |shift| <= timeshiftPriorMax seconds.
+        if timeshiftPriorMax is not None:
+            window = np.abs(lags * dT) <= timeshiftPriorMax
+            if not window.any():
+                sm.logFatal("timeshiftPriorMax={0} is smaller than one IMU period".format(timeshiftPriorMax))
+                sys.exit(-1)
+            unbounded_shift = -lags[corr.argmax()] * dT
+            print("  Time shift prior search limited to +-{0} s (unbounded peak would be {1} s)".format(
+                timeshiftPriorMax, unbounded_shift))
+            corr = np.where(window, corr, -np.inf)
+        discrete_shift = lags[corr.argmax()]
+
+        #get cont. time shift
         shift = -discrete_shift*dT
         
         #Create plots

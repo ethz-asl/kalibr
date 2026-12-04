@@ -95,6 +95,7 @@ def parseArgs():
     groupOpt.add_argument('--max-iter', type=int, default=30, dest='max_iter', help='Max. iterations (default: %(default)s)', required=False)
     groupOpt.add_argument('--recover-covariance', action='store_true', dest='recover_cov', help='Recover the covariance of the design variables.', required=False)
     groupOpt.add_argument('--timeoffset-padding', type=float, default=30.e-3, dest='timeoffset_padding', help='Maximum range in which the timeoffset may change during estimation [s] (default: %(default)s)', required=False)
+    groupOpt.add_argument('--timeshift-prior-max', type=float, default=None, dest='timeshift_prior_max', help='Bound the initial camera-to-imu timeshift prior (found by cross-correlation of the gyro and the camera-derived angular rate) to +-this many seconds. On long or repetitive motion the unbounded search can lock onto a spurious correlation peak far from the true timeshift, which --timeoffset-padding can then no longer recover from. (default: unbounded, i.e. the previous behaviour)', required=False)
 
     #Result options  
     outputSettings = parser.add_argument_group('Output options')
@@ -197,6 +198,7 @@ def main():
                       noChainExtrinsics=(not parsed.recompute_chain_extrinsics),
                       maxIterations=parsed.max_iter,
                       timeOffsetPadding=parsed.timeoffset_padding,
+                      timeshiftPriorMax=parsed.timeshift_prior_max,
                       verbose = parsed.verbose)
 
     print("")
