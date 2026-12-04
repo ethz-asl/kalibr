@@ -79,6 +79,8 @@ def parseArgs():
     groupCam.add_argument('--recompute-camera-chain-extrinsics',  action='store_true', dest='recompute_chain_extrinsics', \
                           help='Recompute the camera chain extrinsics. This option is exclusively recommended for debugging purposes in order to identify problems with the camera chain extrinsics.')
     groupCam.add_argument('--reprojection-sigma', type=float, default=1.0, dest='reprojection_sigma', help='Standard deviation of the distribution of reprojected corner points [px]. (default: %(default)s)', required=False)
+    groupCam.add_argument('--seed-translation-from-camchain', action='store_true', dest='seed_translation_from_camchain', \
+                          help="Seed the camera-IMU lever arm from the reference camera's T_cam_imu in --cams, if present, instead of starting from zero translation. Useful when re-running on a camchain yaml produced by an earlier camera-imu calibration. Rotation is not seeded.", required=False)
     
     groupImu = parser.add_argument_group('IMU configuration')
     groupImu.add_argument('--imu', dest='imu_yamls', nargs='+', help='Yaml files holding the IMU noise parameters. The first IMU will be the reference IMU.', required=True, action=Once)
