@@ -122,8 +122,12 @@ class IccCamera():
         # build the problem
         problem = aopt.OptimizationProblem()
 
-        # Add the rotation as design variable
-        q_i_c_Dv = aopt.RotationQuaternionDv(  self.T_extrinsic.q() )
+        # Add the rotation as design variable. self.T_extrinsic is T_c_b (see
+        # initPoseSplineFromCamera / addCameraChainErrorTerms), so its q() is
+        # q_c_b; the inverse is q_b_c, which is what q_i_c_Dv's own convention
+        # needs (see the R_i_c usage below, and the transpose() on the way
+        # back out at the end of this function).
+        q_i_c_Dv = aopt.RotationQuaternionDv(  self.T_extrinsic.inverse().q() )
         q_i_c_Dv.setActive( True )
         problem.addDesignVariable(q_i_c_Dv)
 
